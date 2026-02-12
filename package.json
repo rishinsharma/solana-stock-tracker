@@ -1,0 +1,24 @@
+{
+  "name": "solana-stock-tracker",
+  "version": "1.0.0",
+  "description": "Real-time trading activity dashboard for tokenized stocks on Solana",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve . -l 3000"
+  },
+  "keywords": [
+    "solana",
+    "stocks",
+    "tokenized",
+    "rwa",
+    "defi",
+    "dashboard"
+  ],
+  "author": "clawd-agent",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/clawd-agent/solana-stock-tracker"
+  }
+}
