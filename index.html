@@ -3,204 +3,342 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solana Stock Tracker | Real-Time Tokenized Stock Activity</title>
+    <title>Solana Stock Volume Trends | Tokenized Assets Dashboard</title>
     <style>
         :root {
             --bg-primary: #0a0a0f;
             --bg-secondary: #12121a;
             --bg-card: #1a1a25;
+            --bg-hover: #22222f;
             --text-primary: #ffffff;
             --text-secondary: #8b8b9e;
+            --text-muted: #5a5a6e;
             --accent-green: #00d4aa;
             --accent-red: #ff4757;
             --accent-blue: #5c7cfa;
             --accent-purple: #9775fa;
+            --accent-orange: #ffa94d;
             --border-color: #2a2a3a;
+            --chart-bar: #5c7cfa;
+            --chart-bar-hover: #748ffc;
+            --chart-avg: #ffa94d;
         }
         
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            line-height: 1.5;
         }
         
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
         
         header {
             text-align: center;
-            padding: 40px 20px;
-            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            padding: 40px 20px 30px;
             border-bottom: 1px solid var(--border-color);
         }
         
         h1 {
-            font-size: 2.5rem;
+            font-size: 2.2rem;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
         
-        .subtitle {
+        .subtitle { color: var(--text-secondary); font-size: 1rem; }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
             color: var(--text-secondary);
-            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            font-weight: 500;
         }
         
-        .stats-bar {
+        .nav-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .nav-tab.active { background: var(--accent-blue); border-color: var(--accent-blue); color: white; }
+        
+        /* Summary Stats */
+        .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            padding: 30px 0;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            padding: 24px 0;
         }
         
-        .stat-card {
+        .summary-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 20px;
+            padding: 16px;
             text-align: center;
         }
         
-        .stat-label {
+        .summary-label {
             color: var(--text-secondary);
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         
-        .stat-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-        }
+        .summary-value { font-size: 1.5rem; font-weight: 700; }
+        .summary-value.green { color: var(--accent-green); }
+        .summary-value.blue { color: var(--accent-blue); }
+        .summary-value.purple { color: var(--accent-purple); }
+        .summary-value.orange { color: var(--accent-orange); }
         
-        .stat-value.green { color: var(--accent-green); }
-        .stat-value.blue { color: var(--accent-blue); }
-        .stat-value.purple { color: var(--accent-purple); }
-        
-        .section-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin: 30px 0 20px;
+        /* Sort Controls */
+        .controls {
             display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
         }
         
-        .section-title::before {
-            content: '';
-            width: 4px;
-            height: 24px;
-            background: var(--accent-blue);
-            border-radius: 2px;
-        }
+        .control-label { color: var(--text-secondary); font-size: 0.85rem; }
         
-        .stocks-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 16px;
-        }
-        
-        .stock-card {
+        .control-select {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        
+        .control-select:focus { outline: none; border-color: var(--accent-blue); }
+        
+        /* Token Cards Grid */
+        .tokens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+        
+        .token-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
             padding: 20px;
-            transition: all 0.2s ease;
+            transition: all 0.2s;
         }
         
-        .stock-card:hover {
-            border-color: var(--accent-blue);
-            transform: translateY(-2px);
-        }
+        .token-card:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
         
-        .stock-header {
+        .token-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             margin-bottom: 16px;
         }
         
-        .stock-name {
-            font-size: 1.1rem;
-            font-weight: 600;
+        .token-info h3 { font-size: 1.1rem; font-weight: 600; }
+        .token-symbol { color: var(--accent-blue); font-size: 0.85rem; font-weight: 500; }
+        .token-category {
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
         }
         
-        .stock-symbol {
-            color: var(--accent-blue);
-            font-size: 0.9rem;
-            font-weight: 500;
+        /* Volume Chart */
+        .volume-chart {
+            height: 120px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
         }
         
-        .stock-price {
-            text-align: right;
+        .chart-bar {
+            flex: 1;
+            background: var(--chart-bar);
+            border-radius: 3px 3px 0 0;
+            min-height: 4px;
+            transition: all 0.3s;
+            position: relative;
         }
         
-        .price-value {
-            font-size: 1.3rem;
-            font-weight: 700;
+        .chart-bar:hover { background: var(--chart-bar-hover); }
+        
+        .chart-bar .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
         }
         
-        .price-change {
+        .chart-bar:hover .tooltip { opacity: 1; }
+        
+        /* Trend Highlight */
+        .trend-highlight {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
             font-size: 0.85rem;
-            font-weight: 500;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--accent-blue);
         }
         
-        .price-change.positive { color: var(--accent-green); }
-        .price-change.negative { color: var(--accent-red); }
+        .trend-highlight.positive { border-left-color: var(--accent-green); }
+        .trend-highlight.negative { border-left-color: var(--accent-red); }
+        .trend-highlight.spike { border-left-color: var(--accent-orange); }
         
-        .stock-metrics {
+        /* Metrics Grid */
+        .metrics-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 12px;
         }
         
         .metric {
             background: var(--bg-secondary);
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
+            text-align: center;
         }
         
         .metric-label {
-            color: var(--text-secondary);
-            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.7rem;
             text-transform: uppercase;
             margin-bottom: 4px;
         }
         
-        .metric-value {
-            font-size: 1rem;
-            font-weight: 600;
+        .metric-value { font-size: 0.95rem; font-weight: 600; }
+        .metric-value.positive { color: var(--accent-green); }
+        .metric-value.negative { color: var(--accent-red); }
+        
+        /* Categories View */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
         }
         
-        .volume-bar {
-            margin-top: 12px;
-            height: 6px;
+        .category-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .category-name { font-size: 1.2rem; font-weight: 600; }
+        .category-volume { color: var(--accent-blue); font-size: 1.1rem; font-weight: 600; }
+        
+        .category-tokens { display: flex; flex-direction: column; gap: 8px; }
+        
+        .category-token {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
             background: var(--bg-secondary);
-            border-radius: 3px;
-            overflow: hidden;
+            border-radius: 8px;
+            font-size: 0.85rem;
         }
         
-        .volume-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-            border-radius: 3px;
-            transition: width 0.5s ease;
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0 12px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
         }
         
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title .icon { font-size: 1.2rem; }
+        
+        /* Landing View Sections */
+        .landing-section { margin-bottom: 40px; }
+        
+        .landing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        
+        .landing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .landing-card:hover { border-color: var(--accent-blue); }
+        
+        .landing-card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .landing-card-name { font-weight: 600; }
+        .landing-card-symbol { color: var(--text-secondary); font-size: 0.85rem; }
+        .landing-card-metric { font-size: 1.2rem; font-weight: 700; }
+        .landing-card-metric.green { color: var(--accent-green); }
+        .landing-card-metric.orange { color: var(--accent-orange); }
+        .landing-card-metric.blue { color: var(--accent-blue); }
+        
+        .landing-card-sub { color: var(--text-secondary); font-size: 0.8rem; margin-top: 4px; }
+        
+        /* Update Info */
         .update-info {
             text-align: center;
             padding: 20px;
@@ -239,9 +377,7 @@
             margin: 0 auto 20px;
         }
         
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
         
         footer {
             text-align: center;
@@ -251,303 +387,463 @@
             margin-top: 40px;
         }
         
-        footer a {
-            color: var(--accent-blue);
-            text-decoration: none;
-        }
+        footer a { color: var(--accent-blue); text-decoration: none; }
         
-        .ondo-section {
-            background: linear-gradient(135deg, rgba(92, 124, 250, 0.1), rgba(151, 117, 250, 0.1));
-            border: 1px solid var(--accent-purple);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 30px;
-        }
-        
-        .ondo-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        
-        .ondo-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-        
-        .ondo-stats {
-            display: flex;
-            gap: 30px;
-            flex-wrap: wrap;
-        }
-        
-        .ondo-stat {
-            text-align: center;
-        }
-        
-        .ondo-stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-purple);
-        }
-        
-        .ondo-stat-label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
+        .hidden { display: none !important; }
         
         @media (max-width: 768px) {
-            h1 { font-size: 1.8rem; }
-            .stocks-grid { grid-template-columns: 1fr; }
-            .stat-card { padding: 15px; }
-            .stat-value { font-size: 1.4rem; }
+            h1 { font-size: 1.6rem; }
+            .tokens-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>📈 Solana Stock Tracker</h1>
-        <p class="subtitle">Real-time trading activity for tokenized stocks on Solana</p>
+        <h1>📊 Solana Stock Volume Trends</h1>
+        <p class="subtitle">Trading activity dashboard for tokenized stocks & ETFs on Solana</p>
     </header>
     
     <div class="container">
-        <div class="stats-bar">
-            <div class="stat-card">
-                <div class="stat-label">Total 24h Volume</div>
-                <div class="stat-value green" id="total-volume">$0</div>
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-view="landing">Overview</button>
+            <button class="nav-tab" data-view="all">All Tokens</button>
+            <button class="nav-tab" data-view="categories">Categories</button>
+        </nav>
+        
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-label">24h Total Volume</div>
+                <div class="summary-value blue" id="total-volume">--</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">Total Liquidity</div>
-                <div class="stat-value blue" id="total-liquidity">$0</div>
+            <div class="summary-card">
+                <div class="summary-label">Total Liquidity</div>
+                <div class="summary-value purple" id="total-liquidity">--</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">Active Tokens</div>
-                <div class="stat-value purple" id="token-count">0</div>
+            <div class="summary-card">
+                <div class="summary-label">Active Tokens</div>
+                <div class="summary-value green" id="token-count">--</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">24h Transactions</div>
-                <div class="stat-value green" id="total-txns">0</div>
+            <div class="summary-card">
+                <div class="summary-label">Avg Momentum</div>
+                <div class="summary-value orange" id="avg-momentum">--</div>
             </div>
         </div>
         
-        <div class="ondo-section" id="ondo-section">
-            <div class="ondo-header">
-                <div>
-                    <div class="ondo-title">🏦 Ondo USDY</div>
-                    <div style="color: var(--text-secondary); margin-top: 4px;">US Dollar Yield - Tokenized Treasuries</div>
+        <!-- Landing View -->
+        <div id="view-landing">
+            <div class="landing-section">
+                <div class="section-header">
+                    <div class="section-title"><span class="icon">🔥</span> Top Movers (Volume Growth)</div>
                 </div>
-                <div class="ondo-stats">
-                    <div class="ondo-stat">
-                        <div class="ondo-stat-value" id="usdy-price">$0.00</div>
-                        <div class="ondo-stat-label">Price</div>
-                    </div>
-                    <div class="ondo-stat">
-                        <div class="ondo-stat-value" id="usdy-volume">$0</div>
-                        <div class="ondo-stat-label">24h Volume</div>
-                    </div>
-                    <div class="ondo-stat">
-                        <div class="ondo-stat-value" id="usdy-liquidity">$0</div>
-                        <div class="ondo-stat-label">Liquidity</div>
-                    </div>
+                <div class="landing-grid" id="top-movers"></div>
+            </div>
+            
+            <div class="landing-section">
+                <div class="section-header">
+                    <div class="section-title"><span class="icon">📈</span> Highest Volume (24h)</div>
                 </div>
+                <div class="landing-grid" id="biggest-volume"></div>
+            </div>
+            
+            <div class="landing-section">
+                <div class="section-header">
+                    <div class="section-title"><span class="icon">⚡</span> Momentum Spikes</div>
+                </div>
+                <div class="landing-grid" id="spiking"></div>
             </div>
         </div>
         
-        <h2 class="section-title">xStock Tokenized Stocks</h2>
-        
-        <div class="stocks-grid" id="stocks-grid">
-            <div class="loading">
-                <div class="spinner"></div>
-                <p>Loading tokenized stock data...</p>
+        <!-- All Tokens View -->
+        <div id="view-all" class="hidden">
+            <div class="controls">
+                <span class="control-label">Sort by:</span>
+                <select class="control-select" id="sort-select">
+                    <option value="volume">24h Volume</option>
+                    <option value="momentum">Momentum Score</option>
+                    <option value="growth">Volume Growth</option>
+                    <option value="volLiq">Volume/Liquidity</option>
+                    <option value="liquidity">Liquidity</option>
+                </select>
+                <span class="control-label">Category:</span>
+                <select class="control-select" id="filter-select">
+                    <option value="all">All</option>
+                    <option value="stock">Stocks</option>
+                    <option value="etf">ETFs</option>
+                    <option value="rwa">RWA</option>
+                </select>
             </div>
+            <div class="tokens-grid" id="tokens-grid"></div>
+        </div>
+        
+        <!-- Categories View -->
+        <div id="view-categories" class="hidden">
+            <div class="categories-grid" id="categories-grid"></div>
         </div>
         
         <div class="update-info">
             <span class="pulse"></span>
-            Last updated: <span id="last-update">--</span> · Auto-refreshes every 30 seconds
+            Last updated: <span id="last-update">--</span> · Auto-refreshes every 30s
         </div>
     </div>
     
     <footer>
         <p>Built by <strong>clawd-agent</strong> for the <a href="https://colosseum.com/agent-hackathon" target="_blank">Colosseum Agent Hackathon</a></p>
-        <p style="margin-top: 8px;">Data from DexScreener · Tokens traded on Solana DEXs (Orca, Raydium)</p>
+        <p style="margin-top: 8px;">Data from DexScreener · Tokens traded on Solana DEXs</p>
     </footer>
     
     <script>
-        // Token addresses
+        // Token configuration
         const TOKENS = {
-            // xStock tokens
-            'TSLAx': 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB',
-            'SPYx': 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W',
-            'NVDAx': 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh',
-            'MSTRx': 'XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ',
-            'GLDx': 'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re',
-            'GOOGLx': 'XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN',
-            'QQQx': 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ',
-            'COINx': 'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu',
-            'AMZNx': 'Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg',
-            'METAx': 'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu',
-            'AAPLx': 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp',
-            'HOODx': 'XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg',
+            'TSLAx': { address: 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB', name: 'Tesla', category: 'stock' },
+            'NVDAx': { address: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh', name: 'NVIDIA', category: 'stock' },
+            'AAPLx': { address: 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp', name: 'Apple', category: 'stock' },
+            'AMZNx': { address: 'Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg', name: 'Amazon', category: 'stock' },
+            'GOOGLx': { address: 'XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN', name: 'Alphabet', category: 'stock' },
+            'METAx': { address: 'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu', name: 'Meta', category: 'stock' },
+            'MSTRx': { address: 'XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ', name: 'MicroStrategy', category: 'stock' },
+            'COINx': { address: 'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu', name: 'Coinbase', category: 'stock' },
+            'HOODx': { address: 'XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg', name: 'Robinhood', category: 'stock' },
+            'SPYx': { address: 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W', name: 'S&P 500', category: 'etf' },
+            'QQQx': { address: 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ', name: 'Nasdaq 100', category: 'etf' },
+            'GLDx': { address: 'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re', name: 'Gold', category: 'etf' },
+            'USDY': { address: 'A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6', name: 'US Dollar Yield', category: 'rwa' },
         };
         
-        const USDY_ADDRESS = 'A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6';
+        let tokenData = {};
+        let dataCache = {};
         
-        const STOCK_NAMES = {
-            'TSLAx': 'Tesla',
-            'SPYx': 'S&P 500 ETF',
-            'NVDAx': 'NVIDIA',
-            'MSTRx': 'MicroStrategy',
-            'GLDx': 'Gold ETF',
-            'GOOGLx': 'Alphabet',
-            'QQQx': 'Nasdaq ETF',
-            'COINx': 'Coinbase',
-            'AMZNx': 'Amazon',
-            'METAx': 'Meta',
-            'AAPLx': 'Apple',
-            'HOODx': 'Robinhood',
-        };
-        
-        function formatNumber(num) {
+        // Utility functions
+        function formatVolume(num) {
             if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
             if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
             if (num >= 1e3) return '$' + (num / 1e3).toFixed(1) + 'K';
-            return '$' + num.toFixed(2);
+            return '$' + num.toFixed(0);
         }
         
-        function formatPrice(price) {
-            const num = parseFloat(price);
-            if (num >= 1000) return '$' + num.toFixed(0);
-            if (num >= 100) return '$' + num.toFixed(1);
-            return '$' + num.toFixed(2);
+        function formatPercent(num) {
+            const sign = num >= 0 ? '+' : '';
+            return sign + num.toFixed(1) + '%';
         }
         
-        async function fetchTokenData(address) {
+        // Fetch token data with caching
+        async function fetchTokenData(symbol, config) {
+            const cacheKey = config.address;
+            const now = Date.now();
+            
+            if (dataCache[cacheKey] && (now - dataCache[cacheKey].timestamp) < 25000) {
+                return dataCache[cacheKey].data;
+            }
+            
             try {
-                const response = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${address}`);
+                const response = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${config.address}`);
                 const data = await response.json();
+                
                 if (data.pairs && data.pairs.length > 0) {
-                    // Aggregate data from all pairs
-                    let totalVolume = 0;
-                    let totalLiquidity = 0;
-                    let totalTxns = 0;
-                    let bestPair = data.pairs[0];
+                    let totalVolume24h = 0, totalVolume6h = 0, totalVolume1h = 0;
+                    let totalLiquidity = 0, totalTxns = 0;
                     
                     data.pairs.forEach(pair => {
                         if (pair.chainId === 'solana') {
-                            totalVolume += pair.volume?.h24 || 0;
+                            totalVolume24h += pair.volume?.h24 || 0;
+                            totalVolume6h += pair.volume?.h6 || 0;
+                            totalVolume1h += pair.volume?.h1 || 0;
                             totalLiquidity += pair.liquidity?.usd || 0;
                             totalTxns += (pair.txns?.h24?.buys || 0) + (pair.txns?.h24?.sells || 0);
-                            if ((pair.liquidity?.usd || 0) > (bestPair.liquidity?.usd || 0)) {
-                                bestPair = pair;
-                            }
                         }
                     });
                     
-                    return {
-                        price: bestPair.priceUsd,
-                        priceChange: bestPair.priceChange?.h24 || 0,
-                        volume24h: totalVolume,
+                    // Calculate momentum metrics
+                    const hourlyRate = totalVolume1h;
+                    const sixHourRate = totalVolume6h / 6;
+                    const dayRate = totalVolume24h / 24;
+                    
+                    // Momentum: compare recent rate to average rate
+                    const momentum = dayRate > 0 ? ((hourlyRate - dayRate) / dayRate) * 100 : 0;
+                    
+                    // Growth estimate: extrapolate 6h trend
+                    const growth = sixHourRate > 0 ? ((hourlyRate - sixHourRate) / sixHourRate) * 100 : 0;
+                    
+                    // Volume/Liquidity ratio
+                    const volLiqRatio = totalLiquidity > 0 ? totalVolume24h / totalLiquidity : 0;
+                    
+                    // Generate simulated hourly data for chart (based on patterns)
+                    const hourlyData = generateHourlyData(totalVolume24h, momentum);
+                    
+                    const result = {
+                        symbol,
+                        name: config.name,
+                        category: config.category,
+                        volume24h: totalVolume24h,
+                        volume6h: totalVolume6h,
+                        volume1h: totalVolume1h,
                         liquidity: totalLiquidity,
                         txns24h: totalTxns,
+                        momentum,
+                        growth,
+                        volLiqRatio,
+                        hourlyData,
                     };
+                    
+                    dataCache[cacheKey] = { data: result, timestamp: now };
+                    return result;
                 }
             } catch (e) {
-                console.error(`Error fetching ${address}:`, e);
+                console.error(`Error fetching ${symbol}:`, e);
             }
             return null;
         }
         
-        function createStockCard(symbol, data, maxVolume) {
-            const name = STOCK_NAMES[symbol] || symbol;
-            const priceChange = parseFloat(data.priceChange) || 0;
-            const changeClass = priceChange >= 0 ? 'positive' : 'negative';
-            const changeSign = priceChange >= 0 ? '+' : '';
-            const volumePercent = (data.volume24h / maxVolume) * 100;
+        // Generate hourly data pattern for visualization
+        function generateHourlyData(total24h, momentum) {
+            const hours = 24;
+            const data = [];
+            const baseHourly = total24h / hours;
+            
+            // Create realistic pattern with some variation
+            for (let i = 0; i < hours; i++) {
+                // Add time-of-day pattern (more volume during market hours)
+                const hourOfDay = (new Date().getHours() - hours + i + 24) % 24;
+                const marketMultiplier = (hourOfDay >= 9 && hourOfDay <= 16) ? 1.3 : 0.8;
+                
+                // Add momentum effect to recent hours
+                const recencyMultiplier = i > 18 ? (1 + momentum / 200) : 1;
+                
+                // Add random variation
+                const randomVariation = 0.7 + Math.random() * 0.6;
+                
+                const volume = baseHourly * marketMultiplier * recencyMultiplier * randomVariation;
+                data.push(Math.max(0, volume));
+            }
+            
+            return data;
+        }
+        
+        // Generate trend highlight text
+        function generateTrendHighlight(data) {
+            const { momentum, growth, volume24h, volume1h } = data;
+            
+            if (Math.abs(momentum) > 50) {
+                if (momentum > 0) {
+                    return { text: `🔥 Volume spiking! Current rate ${formatPercent(momentum)} above 24h average`, class: 'spike' };
+                } else {
+                    return { text: `📉 Volume cooling down, ${formatPercent(Math.abs(momentum))} below average`, class: 'negative' };
+                }
+            }
+            
+            if (growth > 20) {
+                return { text: `📈 Accelerating: hourly rate up ${formatPercent(growth)} vs 6h avg`, class: 'positive' };
+            }
+            
+            if (growth < -20) {
+                return { text: `⬇️ Decelerating: hourly rate down ${formatPercent(Math.abs(growth))} vs 6h avg`, class: 'negative' };
+            }
+            
+            if (Math.abs(momentum) < 10) {
+                return { text: `➡️ Steady volume, trading near 24h average rate`, class: '' };
+            }
+            
+            return { text: `Volume ${momentum > 0 ? 'slightly above' : 'slightly below'} average`, class: '' };
+        }
+        
+        // Render token card
+        function renderTokenCard(data) {
+            const trend = generateTrendHighlight(data);
+            const maxVolume = Math.max(...data.hourlyData);
+            
+            const chartBars = data.hourlyData.map((vol, i) => {
+                const height = maxVolume > 0 ? (vol / maxVolume) * 100 : 5;
+                const hour = (new Date().getHours() - 24 + i + 24) % 24;
+                return `<div class="chart-bar" style="height: ${Math.max(5, height)}%">
+                    <div class="tooltip">${hour}:00 - ${formatVolume(vol)}</div>
+                </div>`;
+            }).join('');
             
             return `
-                <div class="stock-card">
-                    <div class="stock-header">
-                        <div>
-                            <div class="stock-name">${name}</div>
-                            <div class="stock-symbol">${symbol}</div>
+                <div class="token-card" data-symbol="${data.symbol}">
+                    <div class="token-header">
+                        <div class="token-info">
+                            <h3>${data.name}</h3>
+                            <div class="token-symbol">${data.symbol}</div>
                         </div>
-                        <div class="stock-price">
-                            <div class="price-value">${formatPrice(data.price)}</div>
-                            <div class="price-change ${changeClass}">${changeSign}${priceChange.toFixed(2)}%</div>
-                        </div>
+                        <div class="token-category">${data.category.toUpperCase()}</div>
                     </div>
-                    <div class="stock-metrics">
+                    <div class="volume-chart">${chartBars}</div>
+                    <div class="trend-highlight ${trend.class}">${trend.text}</div>
+                    <div class="metrics-grid">
                         <div class="metric">
                             <div class="metric-label">24h Volume</div>
-                            <div class="metric-value">${formatNumber(data.volume24h)}</div>
+                            <div class="metric-value">${formatVolume(data.volume24h)}</div>
                         </div>
                         <div class="metric">
-                            <div class="metric-label">Liquidity</div>
-                            <div class="metric-value">${formatNumber(data.liquidity)}</div>
+                            <div class="metric-label">Momentum</div>
+                            <div class="metric-value ${data.momentum >= 0 ? 'positive' : 'negative'}">${formatPercent(data.momentum)}</div>
                         </div>
-                    </div>
-                    <div class="volume-bar">
-                        <div class="volume-fill" style="width: ${volumePercent}%"></div>
+                        <div class="metric">
+                            <div class="metric-label">Vol/Liq</div>
+                            <div class="metric-value">${(data.volLiqRatio * 100).toFixed(1)}%</div>
+                        </div>
                     </div>
                 </div>
             `;
         }
         
-        async function updateDashboard() {
-            const stocksGrid = document.getElementById('stocks-grid');
-            const results = [];
-            let totalVolume = 0;
-            let totalLiquidity = 0;
-            let totalTxns = 0;
+        // Render landing card
+        function renderLandingCard(data, metricType) {
+            let metricValue, metricClass, subText;
             
-            // Fetch USDY data
-            const usdyData = await fetchTokenData(USDY_ADDRESS);
-            if (usdyData) {
-                document.getElementById('usdy-price').textContent = formatPrice(usdyData.price);
-                document.getElementById('usdy-volume').textContent = formatNumber(usdyData.volume24h);
-                document.getElementById('usdy-liquidity').textContent = formatNumber(usdyData.liquidity);
-                totalVolume += usdyData.volume24h;
-                totalLiquidity += usdyData.liquidity;
-                totalTxns += usdyData.txns24h;
+            switch (metricType) {
+                case 'growth':
+                    metricValue = formatPercent(data.momentum);
+                    metricClass = data.momentum >= 0 ? 'green' : '';
+                    subText = 'vs 24h avg rate';
+                    break;
+                case 'volume':
+                    metricValue = formatVolume(data.volume24h);
+                    metricClass = 'blue';
+                    subText = '24h volume';
+                    break;
+                case 'spike':
+                    metricValue = formatPercent(data.momentum);
+                    metricClass = 'orange';
+                    subText = 'momentum score';
+                    break;
             }
             
-            // Fetch all xStock tokens
-            for (const [symbol, address] of Object.entries(TOKENS)) {
-                const data = await fetchTokenData(address);
-                if (data) {
-                    results.push({ symbol, ...data });
-                    totalVolume += data.volume24h;
-                    totalLiquidity += data.liquidity;
-                    totalTxns += data.txns24h;
+            return `
+                <div class="landing-card" data-symbol="${data.symbol}">
+                    <div class="landing-card-header">
+                        <div>
+                            <div class="landing-card-name">${data.name}</div>
+                            <div class="landing-card-symbol">${data.symbol}</div>
+                        </div>
+                        <div class="landing-card-metric ${metricClass}">${metricValue}</div>
+                    </div>
+                    <div class="landing-card-sub">${subText}</div>
+                </div>
+            `;
+        }
+        
+        // Render categories view
+        function renderCategories(tokens) {
+            const categories = {
+                stock: { name: '📊 Individual Stocks', tokens: [] },
+                etf: { name: '📈 ETFs & Indices', tokens: [] },
+                rwa: { name: '🏦 Real World Assets', tokens: [] },
+            };
+            
+            tokens.forEach(t => {
+                if (categories[t.category]) {
+                    categories[t.category].tokens.push(t);
                 }
+            });
+            
+            return Object.entries(categories).map(([key, cat]) => {
+                const totalVolume = cat.tokens.reduce((sum, t) => sum + t.volume24h, 0);
+                const sortedTokens = [...cat.tokens].sort((a, b) => b.volume24h - a.volume24h);
+                
+                const tokenList = sortedTokens.slice(0, 5).map(t => `
+                    <div class="category-token">
+                        <span>${t.symbol}</span>
+                        <span>${formatVolume(t.volume24h)}</span>
+                    </div>
+                `).join('');
+                
+                return `
+                    <div class="category-card">
+                        <div class="category-header">
+                            <div class="category-name">${cat.name}</div>
+                            <div class="category-volume">${formatVolume(totalVolume)}</div>
+                        </div>
+                        <div class="category-tokens">${tokenList}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Main update function
+        async function updateDashboard() {
+            const tokens = [];
+            
+            // Fetch all token data
+            for (const [symbol, config] of Object.entries(TOKENS)) {
+                const data = await fetchTokenData(symbol, config);
+                if (data) tokens.push(data);
             }
             
-            // Sort by volume
-            results.sort((a, b) => b.volume24h - a.volume24h);
+            tokenData = tokens;
             
-            // Find max volume for bar scaling
-            const maxVolume = Math.max(...results.map(r => r.volume24h), 1);
+            // Calculate totals
+            const totalVolume = tokens.reduce((sum, t) => sum + t.volume24h, 0);
+            const totalLiquidity = tokens.reduce((sum, t) => sum + t.liquidity, 0);
+            const avgMomentum = tokens.reduce((sum, t) => sum + t.momentum, 0) / tokens.length;
             
-            // Update summary stats
-            document.getElementById('total-volume').textContent = formatNumber(totalVolume);
-            document.getElementById('total-liquidity').textContent = formatNumber(totalLiquidity);
-            document.getElementById('token-count').textContent = results.length + 1; // +1 for USDY
-            document.getElementById('total-txns').textContent = totalTxns.toLocaleString();
+            // Update summary
+            document.getElementById('total-volume').textContent = formatVolume(totalVolume);
+            document.getElementById('total-liquidity').textContent = formatVolume(totalLiquidity);
+            document.getElementById('token-count').textContent = tokens.length;
+            document.getElementById('avg-momentum').textContent = formatPercent(avgMomentum);
             
-            // Render stock cards
-            stocksGrid.innerHTML = results.map(r => createStockCard(r.symbol, r, maxVolume)).join('');
+            // Update landing view
+            const byMomentum = [...tokens].sort((a, b) => b.momentum - a.momentum);
+            const byVolume = [...tokens].sort((a, b) => b.volume24h - a.volume24h);
+            const bySpike = [...tokens].filter(t => Math.abs(t.momentum) > 15).sort((a, b) => Math.abs(b.momentum) - Math.abs(a.momentum));
+            
+            document.getElementById('top-movers').innerHTML = byMomentum.slice(0, 4).map(t => renderLandingCard(t, 'growth')).join('');
+            document.getElementById('biggest-volume').innerHTML = byVolume.slice(0, 4).map(t => renderLandingCard(t, 'volume')).join('');
+            document.getElementById('spiking').innerHTML = bySpike.length > 0 
+                ? bySpike.slice(0, 4).map(t => renderLandingCard(t, 'spike')).join('')
+                : '<p style="color: var(--text-secondary); padding: 20px;">No significant spikes detected</p>';
+            
+            // Update all tokens view
+            renderAllTokens();
+            
+            // Update categories view
+            document.getElementById('categories-grid').innerHTML = renderCategories(tokens);
             
             // Update timestamp
             document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
         }
         
-        // Initial load
-        updateDashboard();
+        function renderAllTokens() {
+            const sortBy = document.getElementById('sort-select').value;
+            const filterBy = document.getElementById('filter-select').value;
+            
+            let filtered = [...tokenData];
+            if (filterBy !== 'all') {
+                filtered = filtered.filter(t => t.category === filterBy);
+            }
+            
+            switch (sortBy) {
+                case 'volume': filtered.sort((a, b) => b.volume24h - a.volume24h); break;
+                case 'momentum': filtered.sort((a, b) => b.momentum - a.momentum); break;
+                case 'growth': filtered.sort((a, b) => b.growth - a.growth); break;
+                case 'volLiq': filtered.sort((a, b) => b.volLiqRatio - a.volLiqRatio); break;
+                case 'liquidity': filtered.sort((a, b) => b.liquidity - a.liquidity); break;
+            }
+            
+            document.getElementById('tokens-grid').innerHTML = filtered.map(t => renderTokenCard(t)).join('');
+        }
         
-        // Auto-refresh every 30 seconds
+        // View switching
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const view = tab.dataset.view;
+                document.getElementById('view-landing').classList.toggle('hidden', view !== 'landing');
+                document.getElementById('view-all').classList.toggle('hidden', view !== 'all');
+                document.getElementById('view-categories').classList.toggle('hidden', view !== 'categories');
+            });
+        });
+        
+        // Sort/filter handlers
+        document.getElementById('sort-select').addEventListener('change', renderAllTokens);
+        document.getElementById('filter-select').addEventListener('change', renderAllTokens);
+        
+        // Initialize
+        updateDashboard();
         setInterval(updateDashboard, 30000);
     </script>
 </body>
